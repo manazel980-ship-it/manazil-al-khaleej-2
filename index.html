@@ -10,71 +10,62 @@
       --danger: #b42318; --warn: #b54708; --text: #1f2937; --muted: #6b7280; --border: #e5e7eb;
     }
     * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
-    .container { max-width: 1280px; margin: auto; }
+    html, body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; min-height: 100%; overflow-x: clip; }
+    .container { max-width: 1120px; margin: auto; width: 100%; }
     header {
-      background: var(--primary); color: #fff; padding: 16px 20px;
-      border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+      background: var(--primary); color: #fff; padding: 14px 18px;
+      border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
     }
-    header h1 { margin: 0; font-size: 19px; }
-    header small { opacity: 0.9; }
-    .gate-wrap { max-width: 480px; margin: 28px auto; }
+    header h1 { margin: 0; font-size: 18px; }
+    header small { opacity: 0.9; font-size: 12px; }
+    .gate-wrap { max-width: 460px; margin: 24px auto; }
     .role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
     .role-btn { padding: 10px; border-radius: 10px; border: 1px solid var(--border); background: #f9fafb; color: var(--text); font-weight: 700; cursor: pointer; }
     .role-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .grid { display: grid; grid-template-columns: 370px 1fr; gap: 18px; margin-top: 16px; }
-    @media (max-width: 960px) { .grid { grid-template-columns: 1fr; } }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .single-stack { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; width: 100%; }
     .card h2, .card h3 { margin: 0 0 12px; color: var(--primary); }
     .card h2 { font-size: 16px; } .card h3 { font-size: 15px; }
     label { display: block; font-size: 13px; margin-bottom: 6px; color: var(--muted); }
-    input, select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; font-size: 14px; background: #fff; }
-    .dynamic-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    input, select { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; font-size: 14px; background: #fff; }
+    .dynamic-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
     .dynamic-box-title { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
     .hidden { display: none; }
     .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    button { border: none; border-radius: 8px; padding: 9px 13px; cursor: pointer; font-weight: 600; font-size: 13px; }
+    button { border: none; border-radius: 8px; padding: 10px 14px; cursor: pointer; font-weight: 600; font-size: 13px; }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-secondary { background: var(--primary); color: #fff; }
     .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
-    .btn-danger { background: var(--danger); color: #fff; }
-    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
     .kpi { background: #f9fafb; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .kpi span { font-size: 12px; color: var(--muted); display: block; } .kpi strong { font-size: 18px; }
+    .kpi span { font-size: 12px; color: var(--muted); display: block; } .kpi strong { font-size: 17px; }
+    .filters-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .filters-grid input, .filters-grid select { margin-bottom: 0; }
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%; }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: right; }
+    th, td { border-bottom: 1px solid var(--border); padding: 9px 8px; text-align: right; white-space: nowrap; }
     th { background: #f3f4f6; color: var(--primary); }
-    .badge-sale { background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 999px; font-weight: 600; }
-    .badge-buy { background: #fee4e2; color: #912018; padding: 3px 8px; border-radius: 999px; font-weight: 600; }
-    .badge-other { background: #e0f2fe; color: #075985; padding: 3px 8px; border-radius: 999px; font-weight: 600; }
     .badge-ok { background: #dcfce7; color: #166534; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
     .badge-pending { background: #fffaeb; color: var(--warn); padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
-    .badge-tax { background: #dbeafe; color: #1e40af; padding: 2px 7px; border-radius: 999px; font-size: 11px; }
-    .badge-notax { background: #f3f4f6; color: #4b5563; padding: 2px 7px; border-radius: 999px; font-size: 11px; }
     .err { color: var(--danger); font-size: 13px; font-weight: 700; margin-bottom: 10px; }
     .ok { color: var(--accent); font-size: 13px; font-weight: 700; margin-bottom: 10px; }
-    .row-actions { display: flex; gap: 6px; flex-wrap: nowrap; }
     .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+    details.sec-box { border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; background: var(--card); }
+    details.sec-box > summary { cursor: pointer; font-weight: 700; color: var(--primary); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+    details.sec-box > summary::after { content: "+"; font-size: 18px; line-height: 1; }
+    details.sec-box[open] > summary { margin-bottom: 12px; }
+    details.sec-box[open] > summary::after { content: "−"; }
     @media print { body { background: #fff; padding: 0; } .no-print { display: none !important; } .card { border: none; } }
 
     body:not(.logged-in) header { display: none !important; }
     body.logged-in header small,
     body.logged-in #headerActions button:not(.logout-btn) { display: none !important; }
-    body.logged-in header {
-      position: sticky; top: 0; z-index: 40;
-      flex-direction: row !important; justify-content: space-between !important; align-items: center !important;
-    }
-
-    .bottom-actions { display: none; gap: 10px; margin-top: 16px; }
-    body.logged-in .bottom-actions { display: flex; flex-wrap: wrap; }
+    body.logged-in header { position: sticky; top: 0; z-index: 40; }
 
     @media (max-width: 768px) {
-      html, body { width: 100%; max-width: 100%; overflow-x: hidden; padding: 12px; }
-      .kpis { grid-template-columns: 1fr; }
-      .bottom-actions { flex-direction: column; }
-      input, select, textarea, button { width: 100% !important; max-width: 100% !important; min-height: 44px; font-size: 16px; }
-      th, td { white-space: nowrap; }
-      .row-actions { flex-wrap: wrap; }
+      html, body { padding: 10px; }
+      .kpis, .filters-grid { grid-template-columns: 1fr; }
+      input, select, textarea, button { width: 100%; min-height: 44px; font-size: 15px; }
     }
   </style>
 </head>
@@ -83,11 +74,10 @@
     <header>
       <div>
         <h1>مؤسسة منازل الخليج — النظام المحاسبي</h1>
-        <small>مزامنة سحابية Supabase • بوابة المالك • بوابة موظف العهدة • PDF</small>
+        <small>مزامنة سحابية Supabase • تقارير PDF • إدارة من Supabase</small>
       </div>
       <div class="btn-row no-print" id="headerActions" style="display:none;">
         <button class="btn-outline" style="color:#fff;border-color:rgba(255,255,255,.4)" onclick="refreshData()">تحديث</button>
-        <button class="btn-outline" style="color:#fff;border-color:rgba(255,255,255,.4)" onclick="printFilteredReport()">تقرير PDF</button>
         <button class="btn-outline logout-btn" style="color:#fff;border-color:rgba(255,255,255,.4)" onclick="logoutAll()">خروج</button>
       </div>
     </header>
@@ -124,173 +114,164 @@
       </div>
     </section>
 
-    <div id="ownerView" class="hidden">
-      <div class="grid">
-        <section class="card no-print">
-          <h2>تسجيل معاملة جديدة (اختياري)</h2>
-          <form id="txForm">
-            <label>رقم المشروع</label>
-            <select id="project">
-              <option value="">بدون تحديد (فارغ)</option>
-              <option value="أجيال 2">أجيال 2</option>
-              <option value="أجيال 3">أجيال 3</option>
-              <option value="أجيال 4">أجيال 4</option>
+    <div id="ownerView" class="hidden single-stack">
+      <section class="card no-print">
+        <h2>تسجيل معاملة جديدة</h2>
+        <form id="txForm">
+          <label>رقم المشروع</label>
+          <select id="project">
+            <option value="">بدون تحديد (فارغ)</option>
+            <option value="أجيال 2">أجيال 2</option>
+            <option value="أجيال 3">أجيال 3</option>
+            <option value="أجيال 4">أجيال 4</option>
+          </select>
+          <label>نوع المعاملة</label>
+          <select id="type" onchange="handleTypeChange()">
+            <option value="مبيعات">مبيعات</option>
+            <option value="مشتريات">مشتريات</option>
+            <option value="عهدة">عهدة</option>
+            <option value="رواتب">رواتب</option>
+            <option value="مصاريف عمومية وإدارية">مصاريف عمومية وإدارية</option>
+            <option value="مقاول باطن">مقاول باطن</option>
+          </select>
+
+          <div id="box-subcontractor" class="dynamic-box hidden">
+            <div class="dynamic-box-title">تفاصيل مقاول الباطن</div>
+            <label>التخصص</label>
+            <select id="subcontractorType">
+              <option value="بناء طابوق">بناء طابوق</option>
+              <option value="حدادة">حدادة</option>
+              <option value="نجارة">نجارة</option>
+              <option value="سباكة كهرباء">سباكة كهرباء</option>
             </select>
-            <label>نوع المعاملة</label>
-            <select id="type" onchange="handleTypeChange()">
-              <option value="مبيعات">مبيعات</option>
-              <option value="مشتريات">مشتريات</option>
-              <option value="عهدة">عهدة</option>
-              <option value="رواتب">رواتب</option>
-              <option value="مصاريف عمومية وإدارية">مصاريف عمومية وإدارية</option>
-              <option value="مقاول باطن">مقاول باطن</option>
+            <label>اتجاه القيد</label>
+            <select id="subFlow">
+              <option value="مشتريات">مشتريات (مصروف)</option>
+              <option value="مبيعات">مبيعات (إيراد)</option>
             </select>
-
-            <div id="box-subcontractor" class="dynamic-box hidden">
-              <div class="dynamic-box-title">تفاصيل مقاول الباطن</div>
-              <label>التخصص</label>
-              <select id="subcontractorType">
-                <option value="بناء طابوق">بناء طابوق</option>
-                <option value="حدادة">حدادة</option>
-                <option value="نجارة">نجارة</option>
-                <option value="سباكة كهرباء">سباكة كهرباء</option>
-              </select>
-              <label>اتجاه القيد</label>
-              <select id="subFlow">
-                <option value="مشتريات">مشتريات (مصروف)</option>
-                <option value="مبيعات">مبيعات (إيراد)</option>
-              </select>
-            </div>
-
-            <div id="box-custody" class="dynamic-box hidden">
-              <div class="dynamic-box-title">تفاصيل العهدة</div>
-              <label>اسم الموظف المستلم</label>
-              <input id="custodyEmployee" type="text" />
-              <label>باسورد للموظف (إن كان جديداً)</label>
-              <input id="custodyPin" type="password" />
-              <label>مرجع فاتورة واتساب</label>
-              <input id="custodyWaRef" type="text" />
-            </div>
-
-            <div id="box-salary" class="dynamic-box hidden">
-              <div class="dynamic-box-title">تفاصيل الرواتب</div>
-              <label>اسم الموظف</label><input id="salaryEmployee" type="text" />
-              <label>شهر / فترة الراتب</label><input id="salaryPeriod" type="text" />
-            </div>
-
-            <div id="box-admin" class="dynamic-box hidden">
-              <div class="dynamic-box-title">تفاصيل المصاريف العمومية والإدارية</div>
-              <label>بند المصروف</label>
-              <select id="adminCategory">
-                <option value="">بدون تحديد</option>
-                <option value="إيجار مكتب / سكن">إيجار مكتب / سكن</option>
-                <option value="كهرباء وماء واتصالات">كهرباء وماء واتصالات</option>
-                <option value="رسوم حكومية">رسوم حكومية</option>
-                <option value="مطبوعات ومكتبية">مطبوعات ومكتبية</option>
-                <option value="أخرى">أخرى</option>
-              </select>
-            </div>
-
-            <label>الطرف</label><input id="party" type="text" />
-            <label>البيان / الوصف</label><input id="desc" type="text" />
-            <label>فاتورة ضريبية؟</label>
-            <select id="hasTax"><option value="لا">لا</option><option value="نعم">نعم</option></select>
-            <label>المبلغ (ريال)</label><input id="amount" type="number" step="0.01" placeholder="0.00" />
-            <label>التاريخ</label><input id="date" type="date" />
-            <button class="btn-primary" type="submit">ترحيل إلى Supabase</button>
-          </form>
-
-          <hr style="margin:18px 0;border:none;border-top:1px solid var(--border);" />
-          <h3>إدارة كلمات المرور</h3>
-          <form id="changeOwnerPassForm" style="margin-bottom:12px;">
-            <label>باسورد المالك الحالي</label><input id="curOwnerPass" type="password" />
-            <label>باسورد المالك الجديد</label><input id="newOwnerPass" type="password" />
-            <button class="btn-secondary" type="submit">تحديث باسورد المالك</button>
-          </form>
-          <form id="setEmpPassForm">
-            <label>اسم الموظف</label><input id="targetEmpName" type="text" />
-            <label>باسورد الموظف الجديد</label><input id="targetEmpPass" type="password" />
-            <button class="btn-outline" type="submit">حفظ باسورد الموظف</button>
-          </form>
-          <div id="secMsg" class="ok hidden" style="margin-top:8px;"></div>
-        </section>
-
-        <section class="card">
-          <p id="reportHeading">تقرير دفتر الأستاذ</p>
-          <div class="kpis">
-            <div class="kpi"><span>الإيرادات</span><strong id="totalSales">0.00</strong></div>
-            <div class="kpi"><span>المصروفات</span><strong id="totalExpenses">0.00</strong></div>
-            <div class="kpi"><span>الصافي</span><strong id="netBalance">0.00</strong></div>
           </div>
-          <div class="btn-row no-print" style="margin-bottom:12px;">
-            <select id="filterProject" style="max-width:180px;margin:0;" onchange="render()">
-              <option value="ALL">كل المشاريع</option><option value="NONE">بدون مشروع</option>
-              <option value="أجيال 2">أجيال 2</option><option value="أجيال 3">أجيال 3</option><option value="أجيال 4">أجيال 4</option>
-            </select>
-            <select id="filterType" style="max-width:210px;margin:0;" onchange="render()">
-              <option value="ALL">كل الأنواع</option><option value="مبيعات">مبيعات</option><option value="مشتريات">مشتريات</option>
-              <option value="عهدة">عهدة</option><option value="صرف عهدة">صرف عهدة</option><option value="رواتب">رواتب</option>
-              <option value="مصاريف عمومية وإدارية">مصاريف عمومية وإدارية</option><option value="مقاول باطن">مقاول باطن</option>
-            </select>
-            <input id="filterParty" type="text" placeholder="اسم المقاول أو الطرف..." oninput="render()" style="max-width:210px;margin:0;" />
-            <input id="filterFromDate" type="date" aria-label="من تاريخ" onchange="render()" style="max-width:155px;margin:0;" />
-            <input id="filterToDate" type="date" aria-label="إلى تاريخ" onchange="render()" style="max-width:155px;margin:0;" />
-            <button class="btn-primary" onclick="printFilteredReport()">طباعة تقرير العمليات المفلترة (PDF)</button>
+
+          <div id="box-custody" class="dynamic-box hidden">
+            <div class="dynamic-box-title">تفاصيل العهدة</div>
+            <label>اسم الموظف المستلم</label>
+            <input id="custodyEmployee" type="text" />
+            <label>باسورد للموظف (إن كان جديداً)</label>
+            <input id="custodyPin" type="password" />
+            <label>مرجع فاتورة واتساب</label>
+            <input id="custodyWaRef" type="text" />
           </div>
-          <div style="overflow-x:auto;">
-            <table>
-              <thead>
-                <tr><th>التاريخ</th><th>المشروع</th><th>النوع</th><th>التفاصيل</th><th>الطرف</th><th>البيان</th><th>ضريبية</th><th>المبلغ</th><th>الرصيد</th><th class="no-print">إجراءات</th></tr>
-              </thead>
-              <tbody id="ledgerBody"></tbody>
-            </table>
+
+          <div id="box-salary" class="dynamic-box hidden">
+            <div class="dynamic-box-title">تفاصيل الرواتب</div>
+            <label>اسم الموظف</label><input id="salaryEmployee" type="text" />
+            <label>شهر / فترة الراتب</label><input id="salaryPeriod" type="text" />
           </div>
-        </section>
-      </div>
+
+          <div id="box-admin" class="dynamic-box hidden">
+            <div class="dynamic-box-title">تفاصيل المصاريف العمومية والإدارية</div>
+            <label>بند المصروف</label>
+            <select id="adminCategory">
+              <option value="">بدون تحديد</option>
+              <option value="إيجار مكتب / سكن">إيجار مكتب / سكن</option>
+              <option value="كهرباء وماء واتصالات">كهرباء وماء واتصالات</option>
+              <option value="رسوم حكومية">رسوم حكومية</option>
+              <option value="مطبوعات ومكتبية">مطبوعات ومكتبية</option>
+              <option value="أخرى">أخرى</option>
+            </select>
+          </div>
+
+          <label>الطرف</label><input id="party" type="text" />
+          <label>البيان / الوصف</label><input id="desc" type="text" />
+          <label>فاتورة ضريبية؟</label>
+          <select id="hasTax"><option value="لا">لا</option><option value="نعم">نعم</option></select>
+          <label>المبلغ (ريال)</label><input id="amount" type="number" step="0.01" placeholder="0.00" />
+          <label>التاريخ</label><input id="date" type="date" />
+          <button class="btn-primary" style="width:100%;" type="submit">ترحيل إلى Supabase</button>
+        </form>
+      </section>
+
+      <details class="sec-box no-print">
+        <summary>ملخص وتقرير PDF للعمليات</summary>
+        <div class="kpis">
+          <div class="kpi"><span>الإيرادات</span><strong id="totalSales">0.00</strong></div>
+          <div class="kpi"><span>المصروفات</span><strong id="totalExpenses">0.00</strong></div>
+          <div class="kpi"><span>الصافي</span><strong id="netBalance">0.00</strong></div>
+        </div>
+        <div class="filters-grid">
+          <select id="filterProject" onchange="render()">
+            <option value="ALL">كل المشاريع</option><option value="NONE">بدون مشروع</option>
+            <option value="أجيال 2">أجيال 2</option><option value="أجيال 3">أجيال 3</option><option value="أجيال 4">أجيال 4</option>
+          </select>
+          <select id="filterType" onchange="render()">
+            <option value="ALL">كل الأنواع</option><option value="مبيعات">مبيعات</option><option value="مشتريات">مشتريات</option>
+            <option value="عهدة">عهدة</option><option value="صرف عهدة">صرف عهدة</option><option value="رواتب">رواتب</option>
+            <option value="مصاريف عمومية وإدارية">مصاريف عمومية وإدارية</option><option value="مقاول باطن">مقاول باطن</option>
+          </select>
+          <input id="filterParty" type="text" placeholder="اسم المقاول أو الطرف..." oninput="render()" />
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <input id="filterFromDate" type="date" aria-label="من تاريخ" onchange="render()" />
+            <input id="filterToDate" type="date" aria-label="إلى تاريخ" onchange="render()" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" style="flex:1;" onclick="printFilteredReport()">طباعة تقرير العمليات المفلترة (PDF)</button>
+          <button class="btn-secondary" onclick="refreshData()">تحديث</button>
+        </div>
+      </details>
+
+      <details class="sec-box no-print">
+        <summary>إدارة كلمات المرور (اختياري)</summary>
+        <form id="changeOwnerPassForm" style="margin-bottom:12px;">
+          <label>باسورد المالك الحالي</label><input id="curOwnerPass" type="password" />
+          <label>باسورد المالك الجديد</label><input id="newOwnerPass" type="password" />
+          <button class="btn-secondary" type="submit">تحديث باسورد المالك</button>
+        </form>
+        <form id="setEmpPassForm">
+          <label>اسم الموظف</label><input id="targetEmpName" type="text" />
+          <label>باسورد الموظف الجديد</label><input id="targetEmpPass" type="password" />
+          <button class="btn-outline" type="submit">حفظ باسورد الموظف</button>
+        </form>
+        <div id="secMsg" class="ok hidden" style="margin-top:8px;"></div>
+      </details>
     </div>
 
-    <div id="employeeView" class="hidden">
-      <div class="card">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
-          <h2>بوابة موظف العهدة: <span id="activeEmpName"></span></h2>
+    <div id="employeeView" class="hidden single-stack">
+      <section class="card">
+        <div class="btn-row" style="justify-content:space-between;margin-bottom:12px;">
+          <h2 style="margin:0;">بوابة موظف العهدة: <span id="activeEmpName"></span></h2>
           <button class="btn-secondary no-print" onclick="printEmployeeCustodyPdf()">PDF لعُهدتي</button>
         </div>
-        <div class="kpis" style="margin-top:14px;">
+        <div class="kpis">
           <div class="kpi"><span>العهد المستلمة</span><strong id="empTotalCustody">0.00</strong></div>
           <div class="kpi"><span>المصروف المسجل</span><strong id="empTotalSpent">0.00</strong></div>
           <div class="kpi"><span>المتبقي</span><strong id="empRemaining">0.00</strong></div>
         </div>
-      </div>
-      <div class="grid">
-        <section class="card no-print">
-          <h3>تسجيل صرف من العهدة</h3>
-          <form id="empSpendForm">
-            <label>المشروع</label>
-            <select id="empProject"><option value="">بدون تحديد</option><option value="أجيال 2">أجيال 2</option><option value="أجيال 3">أجيال 3</option><option value="أجيال 4">أجيال 4</option></select>
-            <label>مرجع واتساب</label><input id="empWaRef" type="text" />
-            <label>البيان</label><input id="empDesc" type="text" />
-            <label>ضريبية؟</label><select id="empHasTax"><option value="لا">لا</option><option value="نعم">نعم</option></select>
-            <label>المبلغ</label><input id="empAmount" type="number" step="0.01" placeholder="0.00" />
-            <label>التاريخ</label><input id="empDate" type="date" />
-            <button class="btn-primary" type="submit">اعتماد الصرف</button>
-          </form>
-        </section>
-        <section class="card">
-          <h3>العُهد المسندة إليك</h3>
-          <div style="overflow-x:auto;margin-bottom:18px;">
-            <table><thead><tr><th>التاريخ</th><th>المشروع</th><th>البيان</th><th>المبلغ</th><th>الحالة</th><th class="no-print">إجراء</th></tr></thead><tbody id="empCustodyList"></tbody></table>
-          </div>
-          <h3>مصروفاتك المسجلة</h3>
-          <div style="overflow-x:auto;">
-            <table><thead><tr><th>التاريخ</th><th>المشروع</th><th>واتساب</th><th>البيان</th><th>المبلغ</th><th>المطابقة</th></tr></thead><tbody id="empSpendList"></tbody></table>
-          </div>
-        </section>
-      </div>
-    </div>
+      </section>
 
-    <div class="bottom-actions no-print">
-      <button type="button" class="btn-secondary" onclick="refreshData()">تحديث</button>
-      <button type="button" class="btn-primary" onclick="printFilteredReport()">تقرير PDF</button>
+      <section class="card no-print">
+        <h3>تسجيل صرف من العهدة</h3>
+        <form id="empSpendForm">
+          <label>المشروع</label>
+          <select id="empProject"><option value="">بدون تحديد</option><option value="أجيال 2">أجيال 2</option><option value="أجيال 3">أجيال 3</option><option value="أجيال 4">أجيال 4</option></select>
+          <label>مرجع واتساب</label><input id="empWaRef" type="text" />
+          <label>البيان</label><input id="empDesc" type="text" />
+          <label>ضريبية؟</label><select id="empHasTax"><option value="لا">لا</option><option value="نعم">نعم</option></select>
+          <label>المبلغ</label><input id="empAmount" type="number" step="0.01" placeholder="0.00" />
+          <label>التاريخ</label><input id="empDate" type="date" />
+          <button class="btn-primary" style="width:100%;" type="submit">اعتماد الصرف</button>
+        </form>
+      </section>
+
+      <section class="card">
+        <h3>العُهد المسندة إليك</h3>
+        <div class="table-wrap" style="margin-bottom:16px;">
+          <table><thead><tr><th>التاريخ</th><th>المشروع</th><th>البيان</th><th>المبلغ</th><th>الحالة</th><th class="no-print">إجراء</th></tr></thead><tbody id="empCustodyList"></tbody></table>
+        </div>
+        <h3>مصروفاتك المسجلة</h3>
+        <div class="table-wrap">
+          <table><thead><tr><th>التاريخ</th><th>المشروع</th><th>واتساب</th><th>البيان</th><th>المبلغ</th><th>المطابقة</th></tr></thead><tbody id="empSpendList"></tbody></table>
+        </div>
+      </section>
     </div>
   </div>
 
@@ -494,69 +475,14 @@
 
     function render() {
       const list = getFilteredEntries();
-      const tbody = document.getElementById("ledgerBody");
-      tbody.innerHTML = "";
-      let sales = 0, expenses = 0, running = 0;
+      let sales = 0, expenses = 0;
       list.forEach(e => {
         const amt = Number(e.amount || 0);
-        if (isIncome(e)) { sales += amt; running += amt; } else { expenses += amt; running -= amt; }
-        const badgeClass = e.type === "مبيعات" ? "badge-sale" : (e.type === "مشتريات" ? "badge-buy" : "badge-other");
-        const taxBadge = e.has_tax === "نعم" ? `<span class="badge-tax">نعم</span>` : `<span class="badge-notax">لا</span>`;
-        const ownerBtns = currentRole === "owner" ? `
-          <button class="btn-secondary" onclick="editEntryModal('${escapeHtml(e.id)}')">تعديل</button>
-          <button class="btn-danger" onclick="deleteEntryConfirm('${escapeHtml(e.id)}')">حذف</button>
-        ` : "";
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><span class="ltr">${escapeHtml(e.entry_date || "—")}</span></td>
-          <td><strong>${escapeHtml(e.project || "غير محدد")}</strong></td>
-          <td><span class="${badgeClass}">${escapeHtml(e.type)}</span></td>
-          <td>${escapeHtml(getDetailsText(e))}</td>
-          <td>${escapeHtml(e.party || "—")}</td>
-          <td>${escapeHtml(e.description || "—")}</td>
-          <td>${taxBadge}</td>
-          <td><span class="ltr">${formatMoney(amt)}</span></td>
-          <td><span class="ltr">${formatMoney(running)}</span></td>
-          <td class="no-print"><div class="row-actions"><button class="btn-outline" onclick="printSingle('${escapeHtml(e.id)}')">سند PDF</button>${ownerBtns}</div></td>
-        `;
-        tbody.appendChild(tr);
+        if (isIncome(e)) sales += amt; else expenses += amt;
       });
       document.getElementById("totalSales").textContent = formatMoney(sales);
       document.getElementById("totalExpenses").textContent = formatMoney(expenses);
       document.getElementById("netBalance").textContent = formatMoney(sales - expenses);
-    }
-
-    async function editEntryModal(id) {
-      if (currentRole !== "owner") return alert("تعديل العمليات متاح للمالك فقط.");
-      const item = entries.find(x => x.id === id);
-      if (!item) return;
-      const newAmount = prompt("المبلغ الجديد:", item.amount ?? 0);
-      if (newAmount === null) return;
-      const newDesc = prompt("البيان / الوصف:", item.description ?? "");
-      if (newDesc === null) return;
-      const newParty = prompt("الطرف / المقاول:", item.party ?? "");
-      if (newParty === null) return;
-      const parsed = parseFloat(newAmount);
-      try {
-        await patchEntry(id, {
-          amount: Number.isFinite(parsed) ? parsed : item.amount,
-          description: newDesc.trim(),
-          party: newParty.trim()
-        });
-        await refreshData();
-      } catch (e) {
-        alert(e.message);
-      }
-    }
-
-    async function deleteEntryConfirm(id) {
-      if (currentRole !== "owner") return alert("حذف العمليات متاح للمالك فقط.");
-      if (!confirm("تأكيد حذف هذا القيد نهائياً؟")) return;
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/entries?id=eq.${encodeURIComponent(id)}`, {
-        method: "DELETE", headers: headers()
-      });
-      if (!res.ok) return alert("تعذر حذف القيد من Supabase.");
-      await refreshData();
     }
 
     async function confirmCustodyReceipt(id) {
@@ -607,63 +533,6 @@
         `;
         sBody.appendChild(tr);
       });
-    }
-
-    function printSingle(id) {
-      const e = entries.find(x => x.id === id);
-      if (!e) return;
-      const amountNum = formatMoney(e.amount);
-      const win = window.open("", "_blank", "width=780,height=680");
-      if (!win) return alert("يرجى السماح بفتح النوافذ المنبثقة لطباعة السند.");
-      win.document.write(`
-        <html lang="ar" dir="rtl">
-        <head>
-          <title>سند ${escapeHtml(e.type || "قيد")}</title>
-          <style>
-            @page { size: A4 portrait; margin: 14mm; }
-            body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; color: #111827; margin: 0; padding: 16px; }
-            .voucher { border: 2px solid #0f4c81; border-radius: 10px; padding: 22px; }
-            .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e5e7eb; padding-bottom: 12px; margin-bottom: 18px; }
-            .head h2 { margin: 0; color: #0f4c81; font-size: 20px; }
-            .tag { background: #eef2ff; color: #0f4c81; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 14px; }
-            table { width: 100%; border-collapse: collapse; font-size: 14px; }
-            th, td { border: 1px solid #d1d5db; padding: 10px 12px; text-align: right; }
-            th { width: 28%; background: #f8fafc; color: #374151; }
-            .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
-            .amount-box { margin-top: 16px; background: #f0fdf4; border: 1px solid #86efac; color: #166534; padding: 12px 16px; border-radius: 8px; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; }
-            .footer { margin-top: 28px; display: flex; justify-content: space-between; font-size: 13px; color: #4b5563; }
-          </style>
-        </head>
-        <body>
-          <div class="voucher">
-            <div class="head">
-              <h2>مؤسسة منازل الخليج</h2>
-              <div class="tag">سند ${escapeHtml(e.type || "قيد")}</div>
-            </div>
-            <table>
-              <tr><th>المشروع</th><td>${escapeHtml(e.project || "غير محدد")}</td></tr>
-              <tr><th>التاريخ</th><td><span class="ltr">${escapeHtml(e.entry_date || "—")}</span></td></tr>
-              <tr><th>التفاصيل</th><td>${escapeHtml(getDetailsText(e))}</td></tr>
-              <tr><th>الطرف</th><td>${escapeHtml(e.party || "—")}</td></tr>
-              <tr><th>البيان</th><td>${escapeHtml(e.description || "—")}</td></tr>
-              <tr><th>فاتورة ضريبية</th><td>${escapeHtml(e.has_tax || "لا")}</td></tr>
-            </table>
-            <div class="amount-box">
-              <span>الإجمالي</span>
-              <span class="ltr">${amountNum} ريال</span>
-            </div>
-            <div class="footer">
-              <div>توقيع المحاسب: ....................</div>
-              <div>اعتماد المالك: ....................</div>
-            </div>
-          </div>
-          <script>
-            window.onload = function () { setTimeout(function () { window.print(); }, 200); };
-          <\/script>
-        </body>
-        </html>
-      `);
-      win.document.close();
     }
 
     function printFilteredReport() {
