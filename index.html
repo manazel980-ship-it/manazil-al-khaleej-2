@@ -13,10 +13,10 @@
     body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
     .container { max-width: 1280px; margin: auto; }
     header {
-      background: var(--primary); color: #fff; padding: 18px 24px;
+      background: var(--primary); color: #fff; padding: 16px 20px;
       border-radius: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
     }
-    header h1 { margin: 0; font-size: 20px; }
+    header h1 { margin: 0; font-size: 19px; }
     header small { opacity: 0.9; }
     .gate-wrap { max-width: 480px; margin: 28px auto; }
     .role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
@@ -32,7 +32,7 @@
     .dynamic-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
     .dynamic-box-title { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
     .hidden { display: none; }
-    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
     button { border: none; border-radius: 8px; padding: 9px 13px; cursor: pointer; font-weight: 600; font-size: 13px; }
     .btn-primary { background: var(--accent); color: #fff; }
     .btn-secondary { background: var(--primary); color: #fff; }
@@ -53,7 +53,29 @@
     .badge-notax { background: #f3f4f6; color: #4b5563; padding: 2px 7px; border-radius: 999px; font-size: 11px; }
     .err { color: var(--danger); font-size: 13px; font-weight: 700; margin-bottom: 10px; }
     .ok { color: var(--accent); font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+    .row-actions { display: flex; gap: 6px; flex-wrap: nowrap; }
+    .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
     @media print { body { background: #fff; padding: 0; } .no-print { display: none !important; } .card { border: none; } }
+
+    body:not(.logged-in) header { display: none !important; }
+    body.logged-in header small,
+    body.logged-in #headerActions button:not(.logout-btn) { display: none !important; }
+    body.logged-in header {
+      position: sticky; top: 0; z-index: 40;
+      flex-direction: row !important; justify-content: space-between !important; align-items: center !important;
+    }
+
+    .bottom-actions { display: none; gap: 10px; margin-top: 16px; }
+    body.logged-in .bottom-actions { display: flex; flex-wrap: wrap; }
+
+    @media (max-width: 768px) {
+      html, body { width: 100%; max-width: 100%; overflow-x: hidden; padding: 12px; }
+      .kpis { grid-template-columns: 1fr; }
+      .bottom-actions { flex-direction: column; }
+      input, select, textarea, button { width: 100% !important; max-width: 100% !important; min-height: 44px; font-size: 16px; }
+      th, td { white-space: nowrap; }
+      .row-actions { flex-wrap: wrap; }
+    }
   </style>
 </head>
 <body>
@@ -66,7 +88,7 @@
       <div class="btn-row no-print" id="headerActions" style="display:none;">
         <button class="btn-outline" style="color:#fff;border-color:rgba(255,255,255,.4)" onclick="refreshData()">تحديث</button>
         <button class="btn-outline" style="color:#fff;border-color:rgba(255,255,255,.4)" onclick="printFilteredReport()">تقرير PDF</button>
-        <button class="btn-outline" style="color:#fff;border-color:rgba(255,255,255,.4)" onclick="logoutAll()">خروج</button>
+        <button class="btn-outline logout-btn" style="color:#fff;border-color:rgba(255,255,255,.4)" onclick="logoutAll()">خروج</button>
       </div>
     </header>
 
@@ -201,21 +223,24 @@
             <div class="kpi"><span>الصافي</span><strong id="netBalance">0.00</strong></div>
           </div>
           <div class="btn-row no-print" style="margin-bottom:12px;">
-            <select id="filterProject" style="max-width:190px;margin:0;" onchange="render()">
+            <select id="filterProject" style="max-width:180px;margin:0;" onchange="render()">
               <option value="ALL">كل المشاريع</option><option value="NONE">بدون مشروع</option>
               <option value="أجيال 2">أجيال 2</option><option value="أجيال 3">أجيال 3</option><option value="أجيال 4">أجيال 4</option>
             </select>
-            <select id="filterType" style="max-width:225px;margin:0;" onchange="render()">
+            <select id="filterType" style="max-width:210px;margin:0;" onchange="render()">
               <option value="ALL">كل الأنواع</option><option value="مبيعات">مبيعات</option><option value="مشتريات">مشتريات</option>
               <option value="عهدة">عهدة</option><option value="صرف عهدة">صرف عهدة</option><option value="رواتب">رواتب</option>
               <option value="مصاريف عمومية وإدارية">مصاريف عمومية وإدارية</option><option value="مقاول باطن">مقاول باطن</option>
             </select>
-            <button class="btn-secondary" onclick="exportLastPdf()">PDF لآخر معاملة</button>
+            <input id="filterParty" type="text" placeholder="اسم المقاول أو الطرف..." oninput="render()" style="max-width:210px;margin:0;" />
+            <input id="filterFromDate" type="date" aria-label="من تاريخ" onchange="render()" style="max-width:155px;margin:0;" />
+            <input id="filterToDate" type="date" aria-label="إلى تاريخ" onchange="render()" style="max-width:155px;margin:0;" />
+            <button class="btn-primary" onclick="printFilteredReport()">طباعة تقرير العمليات المفلترة (PDF)</button>
           </div>
           <div style="overflow-x:auto;">
             <table>
               <thead>
-                <tr><th>التاريخ</th><th>المشروع</th><th>النوع</th><th>التفاصيل</th><th>الطرف</th><th>البيان</th><th>ضريبية</th><th>المبلغ</th><th>الرصيد</th><th class="no-print">سند</th></tr>
+                <tr><th>التاريخ</th><th>المشروع</th><th>النوع</th><th>التفاصيل</th><th>الطرف</th><th>البيان</th><th>ضريبية</th><th>المبلغ</th><th>الرصيد</th><th class="no-print">إجراءات</th></tr>
               </thead>
               <tbody id="ledgerBody"></tbody>
             </table>
@@ -262,6 +287,11 @@
         </section>
       </div>
     </div>
+
+    <div class="bottom-actions no-print">
+      <button type="button" class="btn-secondary" onclick="refreshData()">تحديث</button>
+      <button type="button" class="btn-primary" onclick="printFilteredReport()">تقرير PDF</button>
+    </div>
   </div>
 
   <script>
@@ -278,6 +308,15 @@
     document.getElementById("date").value = todayStr();
     document.getElementById("empDate").value = todayStr();
 
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function headers(extra = {}) {
       return {
         "apikey": SUPABASE_ANON_KEY,
@@ -291,9 +330,7 @@
       let res, data;
       try {
         res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${fnName}`, {
-          method: "POST",
-          headers: headers(),
-          body: JSON.stringify(body)
+          method: "POST", headers: headers(), body: JSON.stringify(body)
         });
         data = await res.json();
       } catch (err) {
@@ -304,28 +341,22 @@
     }
 
     async function fetchEntries() {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/entries?select=*&order=entry_date.desc,created_at.desc`, {
-        headers: headers()
-      });
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/entries?select=*&order=entry_date.desc,created_at.desc`, { headers: headers() });
       if (!res.ok) throw new Error("تعذر جلب القيود");
       entries = await res.json();
     }
 
     async function insertEntry(payload) {
       const res = await fetch(`${SUPABASE_URL}/rest/v1/entries`, {
-        method: "POST",
-        headers: headers({ "Prefer": "return=representation" }),
-        body: JSON.stringify(payload)
+        method: "POST", headers: headers({ "Prefer": "return=representation" }), body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error("تعذر حفظ القيد");
       return await res.json();
     }
 
     async function patchEntry(id, payload) {
-      const res = await fetch(`${SUPABASE_URL}/rest/v1/entries?id=eq.${id}`, {
-        method: "PATCH",
-        headers: headers({ "Prefer": "return=representation" }),
-        body: JSON.stringify(payload)
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/entries?id=eq.${encodeURIComponent(id)}`, {
+        method: "PATCH", headers: headers({ "Prefer": "return=representation" }), body: JSON.stringify(payload)
       });
       if (!res.ok) throw new Error("تعذر تحديث القيد");
     }
@@ -336,7 +367,6 @@
       document.getElementById("roleEmpBtn").classList.toggle("active", !isOwner);
       document.getElementById("ownerAuthBox").classList.toggle("hidden", !isOwner);
       document.getElementById("empAuthBox").classList.toggle("hidden", isOwner);
-
       if (isOwner) {
         try {
           const rows = await rpc("verify_app_login", { p_role: "owner", p_password: "", p_employee_name: null });
@@ -362,16 +392,15 @@
           const rows = await rpc("verify_app_login", { p_role: "owner", p_password: pass, p_employee_name: null });
           if (!rows || !rows[0] || !rows[0].ok) throw new Error("باسورد المالك غير صحيح.");
         }
-        ownerSessionPass = pass;
-        currentRole = "owner";
+        ownerSessionPass = pass; currentRole = "owner";
         errEl.classList.add("hidden");
         document.getElementById("ownerPassInput").value = "";
         document.getElementById("ownerPassConfirm").value = "";
         await refreshData();
         showWorkspace();
+        document.body.classList.add("logged-in");
       } catch (e) {
-        errEl.textContent = e.message;
-        errEl.classList.remove("hidden");
+        errEl.textContent = e.message; errEl.classList.remove("hidden");
       }
     }
 
@@ -382,16 +411,15 @@
       try {
         const rows = await rpc("verify_app_login", { p_role: "employee", p_password: pass, p_employee_name: name });
         if (!rows || !rows[0] || !rows[0].ok) throw new Error("بيانات دخول الموظف غير صحيحة.");
-        currentRole = "employee";
-        currentEmployee = rows[0].display_name || name;
+        currentRole = "employee"; currentEmployee = rows[0].display_name || name;
         document.getElementById("activeEmpName").textContent = currentEmployee;
         document.getElementById("empLoginPass").value = "";
         errEl.classList.add("hidden");
         await refreshData();
         showWorkspace();
+        document.body.classList.add("logged-in");
       } catch (e) {
-        errEl.textContent = e.message;
-        errEl.classList.remove("hidden");
+        errEl.textContent = e.message; errEl.classList.remove("hidden");
       }
     }
 
@@ -404,6 +432,7 @@
 
     function logoutAll() {
       currentRole = null; currentEmployee = null; ownerSessionPass = "";
+      document.body.classList.remove("logged-in");
       document.getElementById("headerActions").style.display = "none";
       document.getElementById("ownerView").classList.add("hidden");
       document.getElementById("employeeView").classList.add("hidden");
@@ -442,16 +471,25 @@
     }
 
     function formatMoney(n) {
-      return Number(n || 0).toLocaleString("ar-SA", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      return Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     }
 
     function getFilteredEntries() {
       const proj = document.getElementById("filterProject").value;
       const type = document.getElementById("filterType").value;
-      return entries.filter(e =>
-        (proj === "ALL" || (proj === "NONE" ? !e.project : e.project === proj)) &&
-        (type === "ALL" || e.type === type)
-      );
+      const partyQ = (document.getElementById("filterParty")?.value || "").trim().toLowerCase();
+      const fromDate = document.getElementById("filterFromDate")?.value || "";
+      const toDate = document.getElementById("filterToDate")?.value || "";
+      return entries.filter(e => {
+        const dt = String(e.entry_date || "");
+        return (
+          (proj === "ALL" || (proj === "NONE" ? !e.project : e.project === proj)) &&
+          (type === "ALL" || e.type === type) &&
+          (!partyQ || String(e.party || "").toLowerCase().includes(partyQ) || JSON.stringify(e.details || {}).toLowerCase().includes(partyQ)) &&
+          (!fromDate || (dt && dt >= fromDate)) &&
+          (!toDate || (dt && dt <= toDate))
+        );
+      });
     }
 
     function render() {
@@ -464,19 +502,61 @@
         if (isIncome(e)) { sales += amt; running += amt; } else { expenses += amt; running -= amt; }
         const badgeClass = e.type === "مبيعات" ? "badge-sale" : (e.type === "مشتريات" ? "badge-buy" : "badge-other");
         const taxBadge = e.has_tax === "نعم" ? `<span class="badge-tax">نعم</span>` : `<span class="badge-notax">لا</span>`;
+        const ownerBtns = currentRole === "owner" ? `
+          <button class="btn-secondary" onclick="editEntryModal('${escapeHtml(e.id)}')">تعديل</button>
+          <button class="btn-danger" onclick="deleteEntryConfirm('${escapeHtml(e.id)}')">حذف</button>
+        ` : "";
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${e.entry_date || "—"}</td><td><strong>${e.project || "غير محدد"}</strong></td>
-          <td><span class="${badgeClass}">${e.type}</span></td><td>${getDetailsText(e)}</td>
-          <td>${e.party || "—"}</td><td>${e.description || "—"}</td><td>${taxBadge}</td>
-          <td>${formatMoney(amt)}</td><td>${formatMoney(running)}</td>
-          <td class="no-print"><button class="btn-outline" onclick="printSingle('${e.id}')">PDF</button></td>
+          <td><span class="ltr">${escapeHtml(e.entry_date || "—")}</span></td>
+          <td><strong>${escapeHtml(e.project || "غير محدد")}</strong></td>
+          <td><span class="${badgeClass}">${escapeHtml(e.type)}</span></td>
+          <td>${escapeHtml(getDetailsText(e))}</td>
+          <td>${escapeHtml(e.party || "—")}</td>
+          <td>${escapeHtml(e.description || "—")}</td>
+          <td>${taxBadge}</td>
+          <td><span class="ltr">${formatMoney(amt)}</span></td>
+          <td><span class="ltr">${formatMoney(running)}</span></td>
+          <td class="no-print"><div class="row-actions"><button class="btn-outline" onclick="printSingle('${escapeHtml(e.id)}')">سند PDF</button>${ownerBtns}</div></td>
         `;
         tbody.appendChild(tr);
       });
       document.getElementById("totalSales").textContent = formatMoney(sales);
       document.getElementById("totalExpenses").textContent = formatMoney(expenses);
       document.getElementById("netBalance").textContent = formatMoney(sales - expenses);
+    }
+
+    async function editEntryModal(id) {
+      if (currentRole !== "owner") return alert("تعديل العمليات متاح للمالك فقط.");
+      const item = entries.find(x => x.id === id);
+      if (!item) return;
+      const newAmount = prompt("المبلغ الجديد:", item.amount ?? 0);
+      if (newAmount === null) return;
+      const newDesc = prompt("البيان / الوصف:", item.description ?? "");
+      if (newDesc === null) return;
+      const newParty = prompt("الطرف / المقاول:", item.party ?? "");
+      if (newParty === null) return;
+      const parsed = parseFloat(newAmount);
+      try {
+        await patchEntry(id, {
+          amount: Number.isFinite(parsed) ? parsed : item.amount,
+          description: newDesc.trim(),
+          party: newParty.trim()
+        });
+        await refreshData();
+      } catch (e) {
+        alert(e.message);
+      }
+    }
+
+    async function deleteEntryConfirm(id) {
+      if (currentRole !== "owner") return alert("حذف العمليات متاح للمالك فقط.");
+      if (!confirm("تأكيد حذف هذا القيد نهائياً؟")) return;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/entries?id=eq.${encodeURIComponent(id)}`, {
+        method: "DELETE", headers: headers()
+      });
+      if (!res.ok) return alert("تعذر حذف القيد من Supabase.");
+      await refreshData();
     }
 
     async function confirmCustodyReceipt(id) {
@@ -502,10 +582,12 @@
         const received = Boolean(e.details && e.details.received);
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${e.entry_date || "—"}</td><td><strong>${e.project || "غير محدد"}</strong></td><td>${e.description || "—"}</td>
-          <td>${formatMoney(e.amount)}</td>
+          <td><span class="ltr">${escapeHtml(e.entry_date || "—")}</span></td>
+          <td><strong>${escapeHtml(e.project || "غير محدد")}</strong></td>
+          <td>${escapeHtml(e.description || "—")}</td>
+          <td><span class="ltr">${formatMoney(e.amount)}</span></td>
           <td><span class="${received ? "badge-ok" : "badge-pending"}">${received ? "مستلمة" : "بانتظار التأكيد"}</span></td>
-          <td class="no-print">${received ? "—" : `<button class="btn-primary" onclick="confirmCustodyReceipt('${e.id}')">تأكيد الاستلام</button>`}</td>
+          <td class="no-print">${received ? "—" : `<button class="btn-primary" onclick="confirmCustodyReceipt('${escapeHtml(e.id)}')">تأكيد الاستلام</button>`}</td>
         `;
         cBody.appendChild(tr);
       });
@@ -516,9 +598,11 @@
         const matched = Boolean(e.details && e.details.matched);
         const tr = document.createElement("tr");
         tr.innerHTML = `
-          <td>${e.entry_date || "—"}</td><td><strong>${e.project || "غير محدد"}</strong></td>
-          <td>${(e.details && e.details.wa_ref) || "—"}</td><td>${e.description || "—"}</td>
-          <td>${formatMoney(e.amount)}</td>
+          <td><span class="ltr">${escapeHtml(e.entry_date || "—")}</span></td>
+          <td><strong>${escapeHtml(e.project || "غير محدد")}</strong></td>
+          <td>${escapeHtml((e.details && e.details.wa_ref) || "—")}</td>
+          <td>${escapeHtml(e.description || "—")}</td>
+          <td><span class="ltr">${formatMoney(e.amount)}</span></td>
           <td><span class="${matched ? "badge-ok" : "badge-pending"}">${matched ? "مطابق" : "للمراجعة"}</span></td>
         `;
         sBody.appendChild(tr);
@@ -528,31 +612,106 @@
     function printSingle(id) {
       const e = entries.find(x => x.id === id);
       if (!e) return;
-      const win = window.open("", "_blank", "width=740,height=640");
-      win.document.write(`<html lang="ar" dir="rtl"><body style="font-family:Tahoma,Arial;padding:30px">
-        <h2>مؤسسة منازل الخليج — سند ${e.type}</h2>
-        <p><strong>المشروع:</strong> ${e.project || "غير محدد"}</p><p><strong>التاريخ:</strong> ${e.entry_date || "—"}</p>
-        <p><strong>التفاصيل:</strong> ${getDetailsText(e)}</p><p><strong>الطرف:</strong> ${e.party || "—"}</p>
-        <p><strong>البيان:</strong> ${e.description || "—"}</p><p><strong>ضريبية:</strong> ${e.has_tax}</p>
-        <p><strong>المبلغ:</strong> ${formatMoney(e.amount)} ريال</p><script>window.print();<\/script></body></html>`);
+      const amountNum = formatMoney(e.amount);
+      const win = window.open("", "_blank", "width=780,height=680");
+      if (!win) return alert("يرجى السماح بفتح النوافذ المنبثقة لطباعة السند.");
+      win.document.write(`
+        <html lang="ar" dir="rtl">
+        <head>
+          <title>سند ${escapeHtml(e.type || "قيد")}</title>
+          <style>
+            @page { size: A4 portrait; margin: 14mm; }
+            body { font-family: "Segoe UI", Tahoma, Arial, sans-serif; color: #111827; margin: 0; padding: 16px; }
+            .voucher { border: 2px solid #0f4c81; border-radius: 10px; padding: 22px; }
+            .head { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #e5e7eb; padding-bottom: 12px; margin-bottom: 18px; }
+            .head h2 { margin: 0; color: #0f4c81; font-size: 20px; }
+            .tag { background: #eef2ff; color: #0f4c81; padding: 6px 12px; border-radius: 6px; font-weight: 700; font-size: 14px; }
+            table { width: 100%; border-collapse: collapse; font-size: 14px; }
+            th, td { border: 1px solid #d1d5db; padding: 10px 12px; text-align: right; }
+            th { width: 28%; background: #f8fafc; color: #374151; }
+            .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+            .amount-box { margin-top: 16px; background: #f0fdf4; border: 1px solid #86efac; color: #166534; padding: 12px 16px; border-radius: 8px; font-size: 16px; font-weight: 700; display: flex; justify-content: space-between; }
+            .footer { margin-top: 28px; display: flex; justify-content: space-between; font-size: 13px; color: #4b5563; }
+          </style>
+        </head>
+        <body>
+          <div class="voucher">
+            <div class="head">
+              <h2>مؤسسة منازل الخليج</h2>
+              <div class="tag">سند ${escapeHtml(e.type || "قيد")}</div>
+            </div>
+            <table>
+              <tr><th>المشروع</th><td>${escapeHtml(e.project || "غير محدد")}</td></tr>
+              <tr><th>التاريخ</th><td><span class="ltr">${escapeHtml(e.entry_date || "—")}</span></td></tr>
+              <tr><th>التفاصيل</th><td>${escapeHtml(getDetailsText(e))}</td></tr>
+              <tr><th>الطرف</th><td>${escapeHtml(e.party || "—")}</td></tr>
+              <tr><th>البيان</th><td>${escapeHtml(e.description || "—")}</td></tr>
+              <tr><th>فاتورة ضريبية</th><td>${escapeHtml(e.has_tax || "لا")}</td></tr>
+            </table>
+            <div class="amount-box">
+              <span>الإجمالي</span>
+              <span class="ltr">${amountNum} ريال</span>
+            </div>
+            <div class="footer">
+              <div>توقيع المحاسب: ....................</div>
+              <div>اعتماد المالك: ....................</div>
+            </div>
+          </div>
+          <script>
+            window.onload = function () { setTimeout(function () { window.print(); }, 200); };
+          <\/script>
+        </body>
+        </html>
+      `);
       win.document.close();
     }
 
     function printFilteredReport() {
       if (currentRole === "employee") return window.print();
       const list = getFilteredEntries();
-      const rows = list.map(e => `<tr><td>${e.entry_date}</td><td>${e.project || "غير محدد"}</td><td>${e.type}</td><td>${getDetailsText(e)}</td><td>${e.party || "—"}</td><td>${e.description || "—"}</td><td>${e.has_tax}</td><td>${formatMoney(e.amount)}</td></tr>`).join("");
+      const proj = document.getElementById("filterProject").value;
+      const type = document.getElementById("filterType").value;
+      const partyQ = (document.getElementById("filterParty")?.value || "").trim() || "الكل";
+      const fromDate = document.getElementById("filterFromDate")?.value || "البداية";
+      const toDate = document.getElementById("filterToDate")?.value || "اليوم";
+      let sales = 0, expenses = 0;
+      const rows = list.map(e => {
+        const amt = Number(e.amount || 0);
+        if (isIncome(e)) sales += amt; else expenses += amt;
+        return `<tr>
+          <td><span class="ltr">${escapeHtml(e.entry_date || "—")}</span></td>
+          <td>${escapeHtml(e.project || "غير محدد")}</td>
+          <td>${escapeHtml(e.type)}</td>
+          <td>${escapeHtml(getDetailsText(e))}</td>
+          <td>${escapeHtml(e.party || "—")}</td>
+          <td>${escapeHtml(e.description || "—")}</td>
+          <td>${escapeHtml(e.has_tax)}</td>
+          <td><span class="ltr">${formatMoney(amt)}</span></td>
+        </tr>`;
+      }).join("");
       const win = window.open("", "_blank", "width=980,height=720");
-      win.document.write(`<html lang="ar" dir="rtl"><body style="font-family:Tahoma,Arial;padding:24px">
-        <h2>مؤسسة منازل الخليج — تقرير دفتر الأستاذ</h2>
-        <table border="1" cellspacing="0" cellpadding="8" style="width:100%;border-collapse:collapse;font-size:12px">
-          <thead><tr><th>التاريخ</th><th>المشروع</th><th>النوع</th><th>التفاصيل</th><th>الطرف</th><th>البيان</th><th>ضريبية</th><th>المبلغ</th></tr></thead>
-          <tbody>${rows}</tbody></table><script>window.print();<\/script></body></html>`);
+      if (!win) return alert("يرجى السماح بفتح النوافذ المنبثقة لطباعة التقرير.");
+      win.document.write(`<html lang="ar" dir="rtl"><head><title>تقرير منازل الخليج</title>
+        <style>
+          @page { size: A4 landscape; margin: 12mm; }
+          body{font-family:"Segoe UI",Tahoma,Arial,sans-serif;padding:18px;color:#111827}
+          .hdr{display:flex;justify-content:space-between;border-bottom:2px solid #0f4c81;padding-bottom:10px;margin-bottom:14px}
+          .meta,.summary{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;font-size:12px}
+          .summary div{border:1px solid #cbd5e1;padding:8px 12px;border-radius:6px}
+          table{width:100%;border-collapse:collapse;font-size:12px}
+          th,td{border:1px solid #cbd5e1;padding:7px;text-align:right}
+          th{background:#f1f5f9;color:#0f4c81}
+          .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+        </style></head><body>
+        <div class="hdr"><h2>مؤسسة منازل الخليج — تقرير العمليات المفلترة</h2><div class="ltr">${todayStr()}</div></div>
+        <div class="meta"><span>المشروع: <strong>${escapeHtml(proj)}</strong></span><span>النوع: <strong>${escapeHtml(type)}</strong></span><span>المقاول/الطرف: <strong>${escapeHtml(partyQ)}</strong></span><span>الفترة: <strong class="ltr">${escapeHtml(fromDate)}</strong> إلى <strong class="ltr">${escapeHtml(toDate)}</strong></span></div>
+        <div class="summary"><div>الإيرادات: <strong class="ltr">${formatMoney(sales)}</strong></div><div>المصروفات: <strong class="ltr">${formatMoney(expenses)}</strong></div><div>الصافي: <strong class="ltr">${formatMoney(sales - expenses)}</strong></div></div>
+        <table><thead><tr><th>التاريخ</th><th>المشروع</th><th>النوع</th><th>التفاصيل</th><th>الطرف</th><th>البيان</th><th>ضريبية</th><th>المبلغ</th></tr></thead><tbody>${rows}</tbody></table>
+        <script>window.onload = function () { setTimeout(function () { window.print(); }, 200); };<\/script></body></html>`);
       win.document.close();
     }
 
     function printEmployeeCustodyPdf() { window.print(); }
-    function exportLastPdf() { const list = getFilteredEntries(); if (list.length) printSingle(list[0].id); }
 
     document.getElementById("changeOwnerPassForm").addEventListener("submit", async (ev) => {
       ev.preventDefault();
@@ -585,7 +744,6 @@
       const type = document.getElementById("type").value;
       let details = {};
       let party = document.getElementById("party").value.trim();
-
       if (type === "مقاول باطن") {
         details = { sub_type: document.getElementById("subcontractorType").value, sub_flow: document.getElementById("subFlow").value };
       } else if (type === "عهدة") {
@@ -601,42 +759,45 @@
       } else if (type === "مصاريف عمومية وإدارية") {
         details = { category: document.getElementById("adminCategory").value };
       }
-
       const rawAmount = parseFloat(document.getElementById("amount").value);
-      await insertEntry({
-        project: document.getElementById("project").value || null,
-        type,
-        party,
-        description: document.getElementById("desc").value.trim(),
-        has_tax: document.getElementById("hasTax").value,
-        amount: Number.isFinite(rawAmount) ? rawAmount : 0,
-        entry_date: document.getElementById("date").value || todayStr(),
-        details,
-        created_by: "owner"
-      });
-      ev.target.reset();
-      document.getElementById("date").value = todayStr();
-      handleTypeChange();
-      await refreshData();
+      try {
+        await insertEntry({
+          project: document.getElementById("project").value || null,
+          type, party, description: document.getElementById("desc").value.trim(),
+          has_tax: document.getElementById("hasTax").value,
+          amount: Number.isFinite(rawAmount) ? rawAmount : 0,
+          entry_date: document.getElementById("date").value || todayStr(),
+          details, created_by: "owner"
+        });
+        ev.target.reset();
+        document.getElementById("date").value = todayStr();
+        handleTypeChange();
+        await refreshData();
+      } catch (e) {
+        alert(e.message);
+      }
     });
 
     document.getElementById("empSpendForm").addEventListener("submit", async (ev) => {
       ev.preventDefault();
       const rawAmount = parseFloat(document.getElementById("empAmount").value);
-      await insertEntry({
-        project: document.getElementById("empProject").value || null,
-        type: "صرف عهدة",
-        party: currentEmployee,
-        description: document.getElementById("empDesc").value.trim(),
-        has_tax: document.getElementById("empHasTax").value,
-        amount: Number.isFinite(rawAmount) ? rawAmount : 0,
-        entry_date: document.getElementById("empDate").value || todayStr(),
-        details: { employee: currentEmployee, wa_ref: document.getElementById("empWaRef").value.trim(), matched: false },
-        created_by: currentEmployee
-      });
-      ev.target.reset();
-      document.getElementById("empDate").value = todayStr();
-      await refreshData();
+      try {
+        await insertEntry({
+          project: document.getElementById("empProject").value || null,
+          type: "صرف عهدة", party: currentEmployee,
+          description: document.getElementById("empDesc").value.trim(),
+          has_tax: document.getElementById("empHasTax").value,
+          amount: Number.isFinite(rawAmount) ? rawAmount : 0,
+          entry_date: document.getElementById("empDate").value || todayStr(),
+          details: { employee: currentEmployee, wa_ref: document.getElementById("empWaRef").value.trim(), matched: false },
+          created_by: currentEmployee
+        });
+        ev.target.reset();
+        document.getElementById("empDate").value = todayStr();
+        await refreshData();
+      } catch (e) {
+        alert(e.message);
+      }
     });
 
     selectRole("owner");
