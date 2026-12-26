@@ -715,7 +715,8 @@
     function findNumbers(words) {
       const out = []; let cur = null;
       words.forEach((w, i) => {
-        const k = w.startsWith("و") && w !== "واحد" ? w.slice(1) : w;
+        let k = w.startsWith("و") && w !== "واحد" ? w.slice(1) : w;
+        if (/^ب/.test(k) && (NUMS[k.slice(1)] !== undefined || /^(الف|الفين)$/.test(k.slice(1)))) k = k.slice(1);
         let v = /^\d+(\.\d+)?$/.test(k) ? Number(k) : NUMS[k];
         const mult = /^(الف|الاف|تلاف|الآف)$/.test(k) ? 1000 : 0;
         if (v === undefined && !mult && k !== "الفين") { cur = null; return; }
@@ -727,7 +728,7 @@
       });
       return out.map(n => ({ ...n, value: n.total + n.part }));
     }
-    const STOP = /^(بقيمه|بمبلغ|مبلغ|قيمه|لمشروع|مشروع|ريال|جنيه|النهارده|امبارح|بيان|البيان|ببيان|الوصف|للطرف|الطرف|بتاريخ|تاريخ|ضريبي|ضريبيه|فاتوره|من|امس|اليوم|\d.*)$/;
+    const STOP = /^(ب|مبلغا|في|على|عشان|بقيمه|بمبلغ|مبلغ|قيمه|لمشروع|مشروع|ريال|جنيه|النهارده|امبارح|بيان|البيان|ببيان|الوصف|للطرف|الطرف|بتاريخ|تاريخ|ضريبي|ضريبيه|فاتوره|من|امس|اليوم|\d.*)$/;
     function parseCommand(text) {
       const clean = text.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)[,٬](?=\d{3})/g, "$1").replace(/٫/g, ".").replace(/(\d)(?=[^\d.\s])|([^\d.\s])(?=\d)/g, "$& ").replace(/[،؛!؟?]|\.(?!\d)/g, " ");
       const raw = clean.trim().split(/\s+/), w = raw.map(norm), all = w.join(" ");
@@ -744,11 +745,21 @@
         while (j < w.length && !STOP.test(w[j]) && !findNumbers([w[j]]).length) name.push(raw[j++]);
         return name.join(" ");
       };
+      function findName() {
+        const skip = /^(ل|لل|الموظف|للموظف|لموظف|موظف|العامل|للعامل|باسم|بتاع|بتاعه|بتاعت|حق|جديده|راتب|الراتب)$/;
+        let i = w.findIndex(x => /^(للموظف|الموظف|لموظف|موظف|للعامل|العامل|باسم)$/.test(x));
+        if (i < 0) i = w.findIndex(x => /^(ل|لل|ال)?(عهده|راتب)$/.test(x));
+        if (i < 0) return "";
+        let j = i + 1; const name = [];
+        while (j < w.length && skip.test(w[j])) j++;
+        while (j < w.length && name.length < 3 && !STOP.test(w[j]) && !findNumbers([w[j]]).length) name.push(raw[j++]);
+        return name.join(" ").replace(/^ل(?=[أإ])/, "");
+      }
       let intent = null, type = null;
       if (/(^| )(اعرض|اعرضلي|اظهر|ورني|وريني|فرجني|هات|عايز اشوف|عاوز اشوف)/.test(all)) intent = "show";
       else if (/(^| )(اطبع|طباعه)/.test(all)) intent = "print";
       else if (/(^| )(سجل|ضيف|اضف|قيد|اكتب|دخل|اصرف|صرف|اديت|دفعت)/.test(all)) intent = "add";
-      if (/من عهده/.test(all)) type = "صرف عهدة";
+      if (/من (ال)?عهده|صرف.*عهده/.test(all)) type = "صرف عهدة";
       else if (/عهده/.test(all)) type = "عهدة";
       else if (/راتب|رواتب/.test(all)) type = "رواتب";
       else if (/مبيعات|ايراد/.test(all)) type = "مبيعات";
@@ -759,7 +770,7 @@
       if (!intent && type && nums.length) intent = "add";
       let cands = nums.filter(n => /^(بقيمه|بمبلغ|مبلغ|قيمه)$/.test(w[n.start - 1]) || /^(ريال|جنيه)$/.test(w[n.end + 1]));
       if (!cands.length) cands = nums;
-      const employee = type === "صرف عهدة" ? nameAfter(/من عهده$/) : (nameAfter(/(^| )(للموظف|الموظف)$/) || (type === "عهدة" ? nameAfter(/(^| )عهده (ل(?!مشروع)\S+)$/) : ""));
+      const employee = ["عهدة", "صرف عهدة", "رواتب"].includes(type) ? findName() : "";
       const bi = w.findIndex(x => /^(بيان|البيان|ببيان|الوصف)$/.test(x));
       return { intent, type, project, badProject, employee,
         amount: cands.length === 1 ? cands[0].value : null,
@@ -812,12 +823,17 @@
       if (isEmp && c.type !== "صرف عهدة" && c.type !== "مصاريف عمومية وإدارية") return fail("صلاحيتك تسمح بتسجيل صرف من عهدتك فقط.");
       await refreshData();
       let emp = c.employee, type = c.type, note = "";
+      // لو الجملة فيها اسم موظف مسجل نعتمده كما هو
+      const said = " " + norm(text).replace(/[،.؟!]/g, " ") + " ";
+      const hit = ["عهدة", "صرف عهدة", "رواتب"].includes(type) && entries.map(e => e.details && e.details.employee).filter(Boolean)
+        .sort((x, y) => y.length - x.length).find(n => [" ", " ل", " ب"].some(p => said.includes(p + norm(n) + " ")));
+      if (hit) emp = hit;
       if (isEmp) {
         if (emp && norm(emp) !== norm(currentEmployee)) return fail("لا يمكنك التسجيل على عهدة موظف آخر.");
         emp = currentEmployee; type = "صرف عهدة";
       }
       if (type === "عهدة" || type === "صرف عهدة" || type === "رواتب") {
-        if (!emp) return fail("لم أسمع اسم الموظف. قل: للموظف أحمد، أو: من عهدة أحمد.");
+        if (!emp) return fail(`سمعت: «${text}» ولم أجد اسم الموظف. قل: للموظف أحمد.`);
         const known = knownEmployee(emp); emp = known || emp;
         if (type === "صرف عهدة") {
           const mine = entries.filter(e => e.details && e.details.employee === emp);
