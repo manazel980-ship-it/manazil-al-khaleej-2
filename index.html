@@ -707,17 +707,17 @@
     let toastTimer, pending = null, rec = null, saving = false;
     function toast(msg, bad) {
       const t = $("toast"); t.textContent = msg; t.className = "no-print" + (bad ? " bad" : "");
-      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), 6000);
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), bad ? 15000 : 6000);
     }
     const norm = w => w.replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
-    const NUMS = {واحد:1,اثنين:2,اثنان:2,ثلاثه:3,اربعه:4,خمسه:5,سته:6,سبعه:7,ثمانيه:8,تسعه:9,عشره:10,عشرين:20,ثلاثين:30,اربعين:40,خمسين:50,ستين:60,سبعين:70,ثمانين:80,تسعين:90,مائه:100,ميه:100,مئه:100,مائتين:200,ميتين:200,مئتين:200,ثلاثمائه:300,ثلاثميه:300,اربعمائه:400,اربعميه:400,خمسمائه:500,خمسميه:500,خمسمئه:500,ستمائه:600,ستميه:600,سبعمائه:700,سبعميه:700,ثمانمائه:800,ثمانميه:800,تسعمائه:900,تسعميه:900};
+    const NUMS = {واحد:1,اثنين:2,اتنين:2,تلاته:3,تمانيه:8,تلاتين:30,تمانين:80,ميت:100,تلتميه:300,ربعميه:400,خمسميت:500,ستميت:600,سبعميت:700,تمنميه:800,تمانميه:800,اثنان:2,ثلاثه:3,اربعه:4,خمسه:5,سته:6,سبعه:7,ثمانيه:8,تسعه:9,عشره:10,عشرين:20,ثلاثين:30,اربعين:40,خمسين:50,ستين:60,سبعين:70,ثمانين:80,تسعين:90,مائه:100,ميه:100,مئه:100,مائتين:200,ميتين:200,مئتين:200,ثلاثمائه:300,ثلاثميه:300,اربعمائه:400,اربعميه:400,خمسمائه:500,خمسميه:500,خمسمئه:500,ستمائه:600,ستميه:600,سبعمائه:700,سبعميه:700,ثمانمائه:800,ثمانميه:800,تسعمائه:900,تسعميه:900};
     // يجمع كل عبارة عددية متصلة في النص
     function findNumbers(words) {
       const out = []; let cur = null;
       words.forEach((w, i) => {
         const k = w.startsWith("و") && w !== "واحد" ? w.slice(1) : w;
         let v = /^\d+(\.\d+)?$/.test(k) ? Number(k) : NUMS[k];
-        const mult = /^(الف|الاف)$/.test(k) ? 1000 : 0;
+        const mult = /^(الف|الاف|تلاف|الآف)$/.test(k) ? 1000 : 0;
         if (v === undefined && !mult && k !== "الفين") { cur = null; return; }
         if (!cur) out.push(cur = { total: 0, part: 0, start: i });
         if (mult) { cur.total += (cur.part || 1) * mult; cur.part = 0; }
@@ -727,27 +727,27 @@
       });
       return out.map(n => ({ ...n, value: n.total + n.part }));
     }
-    const STOP = /^(بقيمه|بمبلغ|مبلغ|قيمه|لمشروع|مشروع|ريال|بيان|البيان|ببيان|الوصف|للطرف|الطرف|بتاريخ|تاريخ|ضريبي|ضريبيه|فاتوره|من|امس|اليوم|\d.*)$/;
+    const STOP = /^(بقيمه|بمبلغ|مبلغ|قيمه|لمشروع|مشروع|ريال|جنيه|النهارده|امبارح|بيان|البيان|ببيان|الوصف|للطرف|الطرف|بتاريخ|تاريخ|ضريبي|ضريبيه|فاتوره|من|امس|اليوم|\d.*)$/;
     function parseCommand(text) {
       const clean = text.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)[,٬](?=\d{3})/g, "$1").replace(/٫/g, ".").replace(/(\d)(?=[^\d.\s])|([^\d.\s])(?=\d)/g, "$& ").replace(/[،؛!؟?]|\.(?!\d)/g, " ");
       const raw = clean.trim().split(/\s+/), w = raw.map(norm), all = w.join(" ");
       let project = "", badProject = false;
       const pi = w.findIndex(x => /^(ل|ب)?اجيال$/.test(x));
       if (pi >= 0) {
-        const n = { "2": 2, "اثنين": 2, "اثنان": 2, "3": 3, "ثلاثه": 3, "4": 4, "اربعه": 4 }[w[pi + 1]];
+        const n = { "2": 2, "اثنين": 2, "اتنين": 2, "اثنان": 2, "3": 3, "ثلاثه": 3, "تلاته": 3, "4": 4, "اربعه": 4 }[w[pi + 1]];
         if (n) { project = "أجيال " + n; w[pi + 1] = "#"; } else badProject = true;
       }
       const nameAfter = re => {
         const i = w.findIndex((x, j) => re.test((w[j - 1] || "") + " " + x));
         if (i < 0) return "";
         let j = i + 1; const name = [];
-        while (j < w.length && !STOP.test(w[j])) name.push(raw[j++]);
+        while (j < w.length && !STOP.test(w[j]) && !findNumbers([w[j]]).length) name.push(raw[j++]);
         return name.join(" ");
       };
       let intent = null, type = null;
-      if (/(^| )(اعرض|اظهر|ورني)/.test(all)) intent = "show";
+      if (/(^| )(اعرض|اعرضلي|اظهر|ورني|وريني|فرجني|هات|عايز اشوف|عاوز اشوف)/.test(all)) intent = "show";
       else if (/(^| )(اطبع|طباعه)/.test(all)) intent = "print";
-      else if (/(^| )(سجل|اضف|قيد|اصرف)/.test(all)) intent = "add";
+      else if (/(^| )(سجل|ضيف|اضف|قيد|اكتب|دخل|اصرف|صرف|اديت|دفعت)/.test(all)) intent = "add";
       if (/من عهده/.test(all)) type = "صرف عهدة";
       else if (/عهده/.test(all)) type = "عهدة";
       else if (/راتب|رواتب/.test(all)) type = "رواتب";
@@ -756,7 +756,8 @@
       else if (/مقاول/.test(all)) type = "مقاول باطن";
       else if (/مصروف|مصاريف|صرف/.test(all)) type = "مصاريف عمومية وإدارية";
       const nums = findNumbers(w);
-      let cands = nums.filter(n => /^(بقيمه|بمبلغ|مبلغ|قيمه)$/.test(w[n.start - 1]) || w[n.end + 1] === "ريال");
+      if (!intent && type && nums.length) intent = "add";
+      let cands = nums.filter(n => /^(بقيمه|بمبلغ|مبلغ|قيمه)$/.test(w[n.start - 1]) || /^(ريال|جنيه)$/.test(w[n.end + 1]));
       if (!cands.length) cands = nums;
       const employee = type === "صرف عهدة" ? nameAfter(/من عهده$/) : (nameAfter(/(^| )(للموظف|الموظف)$/) || (type === "عهدة" ? nameAfter(/(^| )عهده (ل(?!مشروع)\S+)$/) : ""));
       const bi = w.findIndex(x => /^(بيان|البيان|ببيان|الوصف)$/.test(x));
@@ -766,7 +767,7 @@
         desc: bi >= 0 ? raw.slice(bi + 1).join(" ") : text,
         month: /هذا الشهر|الشهر الحالي/.test(all),
         tax: /ضريبي/.test(all) && !/غير ضريبي|بدون ضريب/.test(all),
-        yesterday: w.includes("امس") };
+        yesterday: w.includes("امس") || w.includes("امبارح") };
     }
 
     function openVoice(title, html, hint, canPrint) {
@@ -785,7 +786,7 @@
 
     async function runCommand(text) {
       const c = parseCommand(text), isEmp = currentRole === "employee";
-      if (!c.intent) return fail(`لم أفهم الأمر: «${text}». ابدأ بـ: سجّل، اعرض، أو اطبع.`);
+      if (!c.intent) return fail(`سمعت: «${text}» ولم أفهمه. جرّب: سجّل مصروف 500، أو وريني المصاريف، أو اطبع تقرير الشهر.`);
       if (c.badProject) return fail("المشروع غير معروف. المتاح: أجيال 2 أو 3 أو 4.");
       if (c.intent !== "add") {
         if (isEmp) return c.intent === "print" ? openVoice("تقرير عهدتي", "", "اضغط «طباعة التقرير».", true) : fail("بوابة الموظف تعرض عهدتك ومصروفاتك في الصفحة مباشرة.");
@@ -866,7 +867,7 @@
       if (!SR) return fail("المتصفح لا يدعم التعرف على الصوت. جرّب Chrome أو Safari.");
       if (rec) return rec.stop();
       if (saving) return;
-      const r = rec = new SR(); r.lang = "ar-SA"; r.interimResults = false; r.maxAlternatives = 1;
+      const r = rec = new SR(); r.lang = "ar-EG"; r.interimResults = false; r.maxAlternatives = 1;
       const mark = on => ["micBtn", "vMic"].forEach(id => $(id).classList.toggle("on", on));
       r.onresult = e => onSpeech(e.results[0][0].transcript);
       r.onerror = e => { if (e.error !== "aborted") fail({ "not-allowed": "اسمح للمتصفح باستخدام الميكروفون.", "no-speech": "لم أسمع شيئاً، حاول مرة أخرى.", network: "التعرف على الصوت يحتاج إلى الإنترنت." }[e.error] || "تعذر تشغيل التعرف على الصوت."); };
