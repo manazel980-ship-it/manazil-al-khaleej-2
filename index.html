@@ -67,6 +67,16 @@
       .kpis, .filters-grid { grid-template-columns: 1fr; }
       input, select, textarea, button { width: 100%; min-height: 44px; font-size: 15px; }
     }
+    #micBtn{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:60;width:auto;min-height:56px;border-radius:999px;background:var(--primary);color:#fff;padding:14px 20px;font-size:15px}
+    #micBtn.on,#vMic.on{background:var(--danger);color:#fff}
+    body:not(.logged-in) #micBtn{display:none}
+    body.logged-in{padding-bottom:90px}
+    #vModal{position:fixed;inset:0;background:#0008;z-index:70;display:flex;align-items:flex-end;justify-content:center;padding:10px}
+    #vModal.hidden{display:none}
+    #vModal .card{max-width:480px;max-height:90vh;overflow:auto}
+    #vModal dt{color:var(--muted);font-size:12px}#vModal dd{margin:0 0 8px;font-weight:700}
+    #toast{position:fixed;top:12px;right:12px;left:12px;max-width:520px;margin:auto;z-index:80;padding:12px 16px;border-radius:10px;color:#fff;font-weight:700;background:var(--accent)}
+    #toast.bad{background:var(--danger)}#toast.hidden{display:none}
   </style>
 </head>
 <body>
@@ -130,6 +140,7 @@
             <option value="مبيعات">مبيعات</option>
             <option value="مشتريات">مشتريات</option>
             <option value="عهدة">عهدة</option>
+            <option value="صرف عهدة">صرف عهدة</option>
             <option value="رواتب">رواتب</option>
             <option value="مصاريف عمومية وإدارية">مصاريف عمومية وإدارية</option>
             <option value="مقاول باطن">مقاول باطن</option>
@@ -159,6 +170,10 @@
             <input id="custodyPin" type="password" />
             <label>مرجع فاتورة واتساب</label>
             <input id="custodyWaRef" type="text" />
+          </div>
+
+          <div id="box-spend" class="dynamic-box hidden">
+            <label>اسم موظف العهدة</label><input id="spendEmployee" type="text" />
           </div>
 
           <div id="box-salary" class="dynamic-box hidden">
@@ -275,6 +290,14 @@
     </div>
   </div>
 
+  <div id="toast" class="hidden no-print" role="status" aria-live="polite"></div>
+  <button id="micBtn" type="button" class="no-print">🎤 أمر صوتي</button>
+  <div id="vModal" class="hidden no-print" role="dialog" aria-modal="true" aria-label="الأمر الصوتي"><div class="card">
+    <h2 id="vTitle"></h2><div id="vBody"></div>
+    <p id="vHint" style="font-size:13px"></p>
+    <div class="btn-row"><button id="vMic" type="button" class="btn-secondary">🎤 تحدّث</button><button id="vPrint" type="button" class="btn-primary">طباعة التقرير</button><button id="vClose" type="button" class="btn-outline">إغلاق</button></div>
+  </div></div>
+
   <script>
     const SUPABASE_URL = "https://ppwwqzvpvcygymhnlyyd.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBwd3dxenZwdmN5Z3ltaG5seXlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwODI3MTAsImV4cCI6MjExMzY1ODcxMH0.jg9Weg0fGjj8KCx5faM9qwCv7JWf5kHi2iKAsDvIIZY";
@@ -285,7 +308,7 @@
     let ownerSessionPass = "";
     let needsOwnerSetup = false;
 
-    const todayStr = () => new Date().toISOString().slice(0, 10);
+    const todayStr = (d = new Date()) => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     document.getElementById("date").value = todayStr();
     document.getElementById("empDate").value = todayStr();
 
@@ -413,6 +436,7 @@
 
     function logoutAll() {
       currentRole = null; currentEmployee = null; ownerSessionPass = "";
+      closeVoice();
       document.body.classList.remove("logged-in");
       document.getElementById("headerActions").style.display = "none";
       document.getElementById("ownerView").classList.add("hidden");
@@ -431,6 +455,7 @@
       const type = document.getElementById("type").value;
       document.getElementById("box-subcontractor").classList.toggle("hidden", type !== "مقاول باطن");
       document.getElementById("box-custody").classList.toggle("hidden", type !== "عهدة");
+      document.getElementById("box-spend").classList.toggle("hidden", type !== "صرف عهدة");
       document.getElementById("box-salary").classList.toggle("hidden", type !== "رواتب");
       document.getElementById("box-admin").classList.toggle("hidden", type !== "مصاريف عمومية وإدارية");
     }
@@ -559,7 +584,7 @@
         </tr>`;
       }).join("");
       const win = window.open("", "_blank", "width=980,height=720");
-      if (!win) return alert("يرجى السماح بفتح النوافذ المنبثقة لطباعة التقرير.");
+      if (!win) return toast("يرجى السماح بفتح النوافذ المنبثقة لطباعة التقرير.", true);
       win.document.write(`<html lang="ar" dir="rtl"><head><title>تقرير منازل الخليج</title>
         <style>
           @page { size: A4 landscape; margin: 12mm; }
@@ -592,7 +617,7 @@
         ownerSessionPass = document.getElementById("newOwnerPass").value;
         ev.target.reset();
         const el = document.getElementById("secMsg"); el.textContent = "تم تحديث باسورد المالك."; el.classList.remove("hidden");
-      } catch (e) { alert(e.message); }
+      } catch (e) { toast(e.message, true); }
     });
 
     document.getElementById("setEmpPassForm").addEventListener("submit", async (ev) => {
@@ -605,7 +630,7 @@
         });
         ev.target.reset();
         const el = document.getElementById("secMsg"); el.textContent = "تم حفظ باسورد الموظف."; el.classList.remove("hidden");
-      } catch (e) { alert(e.message); }
+      } catch (e) { toast(e.message, true); }
     });
 
     document.getElementById("txForm").addEventListener("submit", async (ev) => {
@@ -623,6 +648,11 @@
         }
         details = { employee: emp, wa_ref: document.getElementById("custodyWaRef").value.trim(), received: false };
         if (!party && emp) party = emp;
+      } else if (type === "صرف عهدة") {
+        const emp = document.getElementById("spendEmployee").value.trim();
+        if (!emp) return toast("اكتب اسم موظف العهدة.", true);
+        details = { employee: emp, wa_ref: "", matched: false };
+        if (!party) party = emp;
       } else if (type === "رواتب") {
         details = { employee: document.getElementById("salaryEmployee").value.trim(), period: document.getElementById("salaryPeriod").value.trim() };
       } else if (type === "مصاريف عمومية وإدارية") {
@@ -641,9 +671,10 @@
         ev.target.reset();
         document.getElementById("date").value = todayStr();
         handleTypeChange();
+        toast("تم حفظ العملية بنجاح.");
         await refreshData();
       } catch (e) {
-        alert(e.message);
+        toast(e.message, true);
       }
     });
 
@@ -663,11 +694,188 @@
         });
         ev.target.reset();
         document.getElementById("empDate").value = todayStr();
+        toast("تم حفظ الصرف بنجاح.");
         await refreshData();
       } catch (e) {
-        alert(e.message);
+        toast(e.message, true);
       }
     });
+
+
+    // ===== الأوامر الصوتية =====
+    const $ = id => document.getElementById(id);
+    let toastTimer, pending = null, rec = null, saving = false;
+    function toast(msg, bad) {
+      const t = $("toast"); t.textContent = msg; t.className = "no-print" + (bad ? " bad" : "");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), 6000);
+    }
+    const norm = w => w.replace(/[\u064B-\u065F\u0670\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
+    const NUMS = {واحد:1,اثنين:2,اثنان:2,ثلاثه:3,اربعه:4,خمسه:5,سته:6,سبعه:7,ثمانيه:8,تسعه:9,عشره:10,عشرين:20,ثلاثين:30,اربعين:40,خمسين:50,ستين:60,سبعين:70,ثمانين:80,تسعين:90,مائه:100,ميه:100,مئه:100,مائتين:200,ميتين:200,مئتين:200,ثلاثمائه:300,ثلاثميه:300,اربعمائه:400,اربعميه:400,خمسمائه:500,خمسميه:500,خمسمئه:500,ستمائه:600,ستميه:600,سبعمائه:700,سبعميه:700,ثمانمائه:800,ثمانميه:800,تسعمائه:900,تسعميه:900};
+    // يجمع كل عبارة عددية متصلة في النص
+    function findNumbers(words) {
+      const out = []; let cur = null;
+      words.forEach((w, i) => {
+        const k = w.startsWith("و") && w !== "واحد" ? w.slice(1) : w;
+        let v = /^\d+(\.\d+)?$/.test(k) ? Number(k) : NUMS[k];
+        const mult = /^(الف|الاف)$/.test(k) ? 1000 : 0;
+        if (v === undefined && !mult && k !== "الفين") { cur = null; return; }
+        if (!cur) out.push(cur = { total: 0, part: 0, start: i });
+        if (mult) { cur.total += (cur.part || 1) * mult; cur.part = 0; }
+        else if (k === "الفين") cur.total += 2000;
+        else cur.part += v;
+        cur.end = i;
+      });
+      return out.map(n => ({ ...n, value: n.total + n.part }));
+    }
+    const STOP = /^(بقيمه|بمبلغ|مبلغ|قيمه|لمشروع|مشروع|ريال|بيان|البيان|ببيان|الوصف|للطرف|الطرف|بتاريخ|تاريخ|ضريبي|ضريبيه|فاتوره|من|امس|اليوم|\d.*)$/;
+    function parseCommand(text) {
+      const clean = text.replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)[,٬](?=\d{3})/g, "$1").replace(/٫/g, ".").replace(/(\d)(?=[^\d.\s])|([^\d.\s])(?=\d)/g, "$& ").replace(/[،؛!؟?]|\.(?!\d)/g, " ");
+      const raw = clean.trim().split(/\s+/), w = raw.map(norm), all = w.join(" ");
+      let project = "", badProject = false;
+      const pi = w.findIndex(x => /^(ل|ب)?اجيال$/.test(x));
+      if (pi >= 0) {
+        const n = { "2": 2, "اثنين": 2, "اثنان": 2, "3": 3, "ثلاثه": 3, "4": 4, "اربعه": 4 }[w[pi + 1]];
+        if (n) { project = "أجيال " + n; w[pi + 1] = "#"; } else badProject = true;
+      }
+      const nameAfter = re => {
+        const i = w.findIndex((x, j) => re.test((w[j - 1] || "") + " " + x));
+        if (i < 0) return "";
+        let j = i + 1; const name = [];
+        while (j < w.length && !STOP.test(w[j])) name.push(raw[j++]);
+        return name.join(" ");
+      };
+      let intent = null, type = null;
+      if (/(^| )(اعرض|اظهر|ورني)/.test(all)) intent = "show";
+      else if (/(^| )(اطبع|طباعه)/.test(all)) intent = "print";
+      else if (/(^| )(سجل|اضف|قيد|اصرف)/.test(all)) intent = "add";
+      if (/من عهده/.test(all)) type = "صرف عهدة";
+      else if (/عهده/.test(all)) type = "عهدة";
+      else if (/راتب|رواتب/.test(all)) type = "رواتب";
+      else if (/مبيعات|ايراد/.test(all)) type = "مبيعات";
+      else if (/مشتريات|شراء/.test(all)) type = "مشتريات";
+      else if (/مقاول/.test(all)) type = "مقاول باطن";
+      else if (/مصروف|مصاريف|صرف/.test(all)) type = "مصاريف عمومية وإدارية";
+      const nums = findNumbers(w);
+      let cands = nums.filter(n => /^(بقيمه|بمبلغ|مبلغ|قيمه)$/.test(w[n.start - 1]) || w[n.end + 1] === "ريال");
+      if (!cands.length) cands = nums;
+      const employee = type === "صرف عهدة" ? nameAfter(/من عهده$/) : (nameAfter(/(^| )(للموظف|الموظف)$/) || (type === "عهدة" ? nameAfter(/(^| )عهده (ل(?!مشروع)\S+)$/) : ""));
+      const bi = w.findIndex(x => /^(بيان|البيان|ببيان|الوصف)$/.test(x));
+      return { intent, type, project, badProject, employee,
+        amount: cands.length === 1 ? cands[0].value : null,
+        party: nameAfter(/(^| )(للطرف|الطرف|طرف)$/),
+        desc: bi >= 0 ? raw.slice(bi + 1).join(" ") : text,
+        month: /هذا الشهر|الشهر الحالي/.test(all),
+        tax: /ضريبي/.test(all) && !/غير ضريبي|بدون ضريب/.test(all),
+        yesterday: w.includes("امس") };
+    }
+
+    function openVoice(title, html, hint, canPrint) {
+      $("vTitle").textContent = title; $("vBody").innerHTML = html; $("vHint").textContent = hint;
+      $("vPrint").classList.toggle("hidden", !canPrint);
+      $("vClose").textContent = pending ? "إلغاء العملية" : "إغلاق";
+      $("vModal").classList.remove("hidden");
+    }
+    function closeVoice() { pending = null; if (rec) rec.abort(); $("vModal").classList.add("hidden"); }
+    const fail = msg => toast(msg, true);
+    const sum = list => list.reduce((s, e) => s + Number(e.amount || 0), 0);
+    function knownEmployee(name) {
+      const hit = entries.find(e => e.details && e.details.employee && norm(e.details.employee) === norm(name));
+      return hit ? hit.details.employee : null;
+    }
+
+    async function runCommand(text) {
+      const c = parseCommand(text), isEmp = currentRole === "employee";
+      if (!c.intent) return fail(`لم أفهم الأمر: «${text}». ابدأ بـ: سجّل، اعرض، أو اطبع.`);
+      if (c.badProject) return fail("المشروع غير معروف. المتاح: أجيال 2 أو 3 أو 4.");
+      if (c.intent !== "add") {
+        if (isEmp) return c.intent === "print" ? openVoice("تقرير عهدتي", "", "اضغط «طباعة التقرير».", true) : fail("بوابة الموظف تعرض عهدتك ومصروفاتك في الصفحة مباشرة.");
+        await refreshData();
+        $("filterProject").value = c.project || "ALL";
+        const t = c.type === "مصاريف عمومية وإدارية" && !/عموم|ادار/.test(norm(text)) ? null : c.type;
+        $("filterType").value = t || "ALL"; $("filterParty").value = c.employee || c.party;
+        const now = new Date();
+        $("filterFromDate").value = c.month ? todayStr(new Date(now.getFullYear(), now.getMonth(), 1)) : "";
+        $("filterToDate").value = c.month ? todayStr() : "";
+        render();
+        let list = getFilteredEntries();
+        const expensesOnly = !t && /مصروف|مصاريف/.test(norm(text));
+        if (expensesOnly) list = list.filter(e => !isIncome(e));
+        const rows = list.map(e => `<tr><td>${escapeHtml(e.entry_date)}</td><td>${escapeHtml(e.type)}</td><td>${escapeHtml(e.party || "—")}</td><td>${formatMoney(e.amount)}</td></tr>`).join("");
+        openVoice(`${expensesOnly ? "المصروفات" : "العمليات"} (${list.length}) — الإجمالي ${formatMoney(sum(list))}`,
+          list.length ? `<div class="table-wrap"><table><tbody>${rows}</tbody></table></div>` : "<p>لا توجد عمليات مطابقة.</p>",
+          c.intent === "print" ? "اضغط «طباعة التقرير» لفتحه." : "", true);
+        return;
+      }
+      if (!c.type) return fail("لم أعرف نوع العملية. قل مثلاً: مصروف، عهدة، مبيعات، مشتريات.");
+      if (!(c.amount > 0)) return fail("لم أتأكد من المبلغ. أعد الأمر هكذا: بقيمة 500 ريال.");
+      if (isEmp && c.type !== "صرف عهدة" && c.type !== "مصاريف عمومية وإدارية") return fail("صلاحيتك تسمح بتسجيل صرف من عهدتك فقط.");
+      await refreshData();
+      let emp = c.employee, type = c.type, note = "";
+      if (isEmp) {
+        if (emp && norm(emp) !== norm(currentEmployee)) return fail("لا يمكنك التسجيل على عهدة موظف آخر.");
+        emp = currentEmployee; type = "صرف عهدة";
+      }
+      if (type === "عهدة" || type === "صرف عهدة" || type === "رواتب") {
+        if (!emp) return fail("لم أسمع اسم الموظف. قل: للموظف أحمد، أو: من عهدة أحمد.");
+        const known = knownEmployee(emp); emp = known || emp;
+        if (type === "صرف عهدة") {
+          const mine = entries.filter(e => e.details && e.details.employee === emp);
+          const custody = mine.filter(e => e.type === "عهدة");
+          if (!custody.length) return fail(`لا توجد عهدة مسجلة باسم ${emp}.`);
+          const left = sum(custody) - sum(mine.filter(e => e.type === "صرف عهدة"));
+          note = `المتبقي قبل الصرف: ${formatMoney(left)} ريال، وبعده: ${formatMoney(left - c.amount)}.` + (c.amount > left ? " ⚠️ المبلغ يتجاوز المتبقي." : "");
+        }
+        if (type === "عهدة" && !known) note = "⚠️ اسم جديد: عيّن له باسورداً من «الأمان» ليتمكن من الدخول.";
+      }
+      const d = new Date(); if (c.yesterday) d.setDate(d.getDate() - 1);
+      if (isEmp) {
+        $("empSpendForm").reset();
+        $("empProject").value = c.project; $("empDesc").value = c.desc; $("empAmount").value = c.amount;
+        $("empHasTax").value = c.tax ? "نعم" : "لا"; $("empDate").value = todayStr(d);
+      } else {
+        $("txForm").reset();
+        $("type").value = type; handleTypeChange();
+        $("project").value = c.project; $("party").value = c.party || (type === "عهدة" || type === "صرف عهدة" ? emp : "");
+        $("desc").value = c.desc; $("amount").value = c.amount; $("hasTax").value = c.tax ? "نعم" : "لا"; $("date").value = todayStr(d);
+        if (type === "عهدة") $("custodyEmployee").value = emp;
+        if (type === "صرف عهدة") $("spendEmployee").value = emp;
+        if (type === "رواتب") $("salaryEmployee").value = emp;
+      }
+      pending = { form: isEmp ? "empSpendForm" : "txForm" };
+      const fields = [["النوع", type], ["المبلغ", formatMoney(c.amount) + " ريال"], ["المشروع", c.project || "بدون تحديد"], ["الموظف", emp], ["الطرف", isEmp ? "" : $("party").value], ["ضريبية", c.tax ? "نعم" : "لا"], ["التاريخ", todayStr(d)], ["البيان", c.desc]];
+      openVoice("راجع قبل الحفظ", "<dl>" + fields.filter(f => f[1]).map(f => `<dt>${f[0]}</dt><dd>${escapeHtml(f[1])}</dd>`).join("") + `</dl><p class="err">${escapeHtml(note)}</p>`, "لم تُحفظ بعد. اضغط «تحدّث» وقل: اعتماد — أو قل: إلغاء.");
+    }
+
+    async function onSpeech(text) {
+      const said = norm(text).replace(/[.،!؟\s]+/g, " ").trim();
+      if (pending) {
+        if (said === "الغاء") { closeVoice(); return toast("أُلغيت العملية ولم يُحفظ شيء."); }
+        if (said !== "اعتماد") return fail(`سمعت «${text}». للحفظ قل «اعتماد» فقط، أو «إلغاء».`);
+        const form = $(pending.form);
+        pending = null; saving = true; $("vModal").classList.add("hidden");
+        form.requestSubmit();
+        setTimeout(() => saving = false, 2000);
+        return;
+      }
+      if (said === "اعتماد") return fail("لا توجد عملية بانتظار الاعتماد.");
+      try { await runCommand(text); } catch (e) { fail(e.message); }
+    }
+
+    function listen() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return fail("المتصفح لا يدعم التعرف على الصوت. جرّب Chrome أو Safari.");
+      if (rec) return rec.stop();
+      if (saving) return;
+      const r = rec = new SR(); r.lang = "ar-SA"; r.interimResults = false; r.maxAlternatives = 1;
+      const mark = on => ["micBtn", "vMic"].forEach(id => $(id).classList.toggle("on", on));
+      r.onresult = e => onSpeech(e.results[0][0].transcript);
+      r.onerror = e => { if (e.error !== "aborted") fail({ "not-allowed": "اسمح للمتصفح باستخدام الميكروفون.", "no-speech": "لم أسمع شيئاً، حاول مرة أخرى.", network: "التعرف على الصوت يحتاج إلى الإنترنت." }[e.error] || "تعذر تشغيل التعرف على الصوت."); };
+      r.onend = () => { rec = null; mark(false); };
+      try { r.start(); mark(true); } catch (_) { rec = null; fail("تعذر تشغيل الميكروفون."); }
+    }
+    $("micBtn").onclick = $("vMic").onclick = listen;
+    $("vClose").onclick = closeVoice;
+    $("vPrint").onclick = () => printFilteredReport();
 
     selectRole("owner");
     handleTypeChange();
